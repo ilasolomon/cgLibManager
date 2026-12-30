@@ -1,6 +1,6 @@
 // The importer: downloads on the left, the form of the chosen one on the right. It is drawn again from what the program says after every change.
 import { stand, standing } from './actions.js'
-import { $, call, esc, KINDS, pick, say, state } from './app.js'
+import { $, call, esc, KINDS, pick, say, state, typed } from './app.js'
 
 const MAKE = { both: ['USD with both materials', 'MaterialX and USD Preview Surface'], mtlx: ['USD with MaterialX', ''], usdps: ['USD with USD Preview Surface', 'With small preview textures'],
   geo: ['USD geometry, no materials', 'The geometry keeps its sampled colors'], copy: ['Copy only, no USD', 'Sorted, tagged, with a picture'] }
@@ -234,7 +234,7 @@ async function start(ids, mine) {
 }
 async function add(what) {
   const r = await call('importer.pick', { lib, what }); let P = r?.paths || []
-  if (r?.type) { const t = (prompt('Type the full path of the download:') || '').trim(); P = t ? [t] : [] }
+  if (r?.type) { const t = await typed('files', 'Which download?'); P = t ? [t] : [] }
   if (P.length) put(P)
 }
 async function put(paths, answer) {

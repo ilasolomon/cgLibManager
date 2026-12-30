@@ -157,6 +157,16 @@ class App:
         finally:
             s.picking.release()
 
+    def do_typed(s, what, path):
+        """a path that was typed, because there is no window for choosing: complete, and only when it is there"""
+        path = str(path).strip().strip('"\'')
+        p = os.path.expanduser(path)
+        if not path or not os.path.isabs(p):
+            raise data.Problem('Type the whole path, from the %s on' % ('drive letter' if system.WINDOWS else 'first /'))
+        if not (os.path.isdir if what == 'folder' else system.is_program if what == 'program' else os.path.exists)(p):
+            raise data.Problem('There is no %s %s' % ({'folder': 'folder', 'program': 'program'}.get(what, 'file or folder'), p))
+        return dict(path=os.path.abspath(p))
+
     def do_look(s, path):
         """a chosen folder: what it seems to be, and the folders inside that could be libraries of their own"""
         path = os.path.expanduser(str(path).strip().strip('"'))

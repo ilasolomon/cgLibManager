@@ -56,7 +56,27 @@ export async function call(what, q = {}) {
 /** choose a folder or program with the system's own window; where there is none, type its path */
 export async function pick(what, title, start) {
   const a = await call('pick', { what, title, start: start || '' })
-  return a?.type ? (prompt(title + '\n\nType the full path:', start || '') || '').trim() : a?.path || ''
+  return a?.type ? typed(what, title, start) : a?.path || ''
+}
+/** the path of a folder ('folder'), a program ('program') or either ('files') as typed text; '' when it was cancelled */
+export function typed(what, title, start) {
+  return new Promise(done => {
+    const d = document.createElement('dialog'); let v = ''
+    d.className = 'question'
+    d.innerHTML = `<form><h1>${esc(title)}</h1><p><label>Full path <input name="path" style="width:100%" autocomplete="off" spellcheck="false" placeholder="~/Assets" value="${esc(start || '')}"></label></p>
+      <p class="bad" role="alert"></p><p class="dim">~ is your home folder. To choose in a window instead, install zenity, kdialog or python3-tk.</p>
+      <div class="bar"><button class="go far">Choose</button><button type="button">Cancel</button></div></form>`
+    const f = d.firstChild, bad = d.querySelector('.bad'), [ok, no] = d.querySelectorAll('button')
+    no.onclick = () => d.close()
+    f.onsubmit = async e => {
+      e.preventDefault(); if (ok.disabled) return
+      ok.disabled = true; bad.textContent = ''
+      const a = await call('typed', { what, path: f.path.value }); ok.disabled = false
+      if (a) { v = a.path; d.close() } else { bad.textContent = call.why || 'The program is no longer running.'; say(''); f.path.focus() }
+    }
+    d.onclose = () => { if (d.contains(SAY)) document.body.append(SAY); d.remove(); done(v) }
+    document.body.append(d); d.showModal(); f.path.focus()
+  })
 }
 
 function tabs() {

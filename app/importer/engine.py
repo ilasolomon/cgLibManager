@@ -111,11 +111,22 @@ class Engine(kinds.Kind):
         else: err=''
         seven=programs.found(s.set)['seven_zip']['path']; tar=system.any_tar()
         if not seven and re.search(r'(?i)\.(tar|t?gz|t?bz2|t?xz)$',f): return s.untar(f,to)
-        if not seven and not tar: raise Problem(os.path.basename(f)+' needs 7-Zip. Install it, or choose it on the Settings page.')
-        cmd=[seven,'x','-y','-p-','-o'+to,f] if seven else [tar,'-xf',f,'-C',to]
-        r=subprocess.run(cmd,capture_output=True,text=True,errors='replace',stdin=subprocess.DEVNULL,creationflags=system.NO_WINDOW,env=system.clean_env())
+        rar=ext(f)=='.rar'; C=[[seven,'x','-y','-p-','-o'+to,f]] if seven else []
+        if rar: C+=system.rar_commands(f,to)
+        if tar and (rar or not C): C.append([tar,'-xf',f,'-C',to])
+        more='' if system.WINDOWS or not rar else '. On Ubuntu and Debian, .rar files need the package 7zip-rar (p7zip-rar in older versions) or unrar'
+        if not C: raise Problem(os.path.basename(f)+' needs 7-Zip. Install it, or choose it on the Settings page'+(more or '.'))
+        new,said=not os.listdir(to),[]
+        for cmd in C:
+            s.check()
+            if said and new: wipe(to); os.makedirs(to)
+            r=subprocess.run(cmd,capture_output=True,text=True,errors='replace',stdin=subprocess.DEVNULL,creationflags=system.NO_WINDOW,env=system.clean_env()); said+=(r.stderr+'\n'+r.stdout).splitlines()
+            if not r.returncode: break
         for p in list(links(to)): os.remove(p)          # a link could lead out of the download
-        if r.returncode: raise Problem(f'{os.path.basename(f)} could not be unpacked: '+(next((l.strip() for l in (r.stderr+'\n'+r.stdout).splitlines() if re.search(r'(?i)password|cannot open|can not open|unsupported|crc|data error|unexpected end|headers error|space|disk full',l)),'') or err or 'unknown reason')[:200])
+        if r.returncode:                                # a program that knows this kind of file says more than one that does not
+            why=lambda x:next((l.strip() for l in said if re.search('(?i)'+x,l)),'')
+            known=why('password|not (an? )?rar|crc|checksum|data error|unexpected end|headers error|corrupt|space|disk full')
+            raise Problem(f'{os.path.basename(f)} could not be unpacked: '+(known or why("can(not| not|'t) open|unsupported") or err or 'unknown reason')[:200]+('' if known else more))
     def untar(s,f,to):
         """without 7-Zip: only plain files, and only inside `to`"""
         try:

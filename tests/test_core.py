@@ -174,6 +174,13 @@ class Web(Case):
     def test_type_path_when_there_is_no_window(s):
         with mock.patch.object(server.system, 'pick', side_effect=server.system.NoWindow):
             s.assertEqual(json.loads(s.ask('api/pick', {'what': 'folder'})[1]), {'path': '', 'type': True})
+        put(s.t, 'cg', 'file.zip', text='x')
+        ask = lambda what, p: s.ask('api/typed', {'what': what, 'path': p})
+        s.assertEqual(json.loads(ask('folder', ' "%s" ' % s.p('cg'))[1]), {'path': s.p('cg')})
+        s.assertEqual(json.loads(ask('files', s.p('cg', 'file.zip'))[1]), {'path': s.p('cg', 'file.zip')})
+        s.assertEqual(json.loads(ask('folder', '~')[1]), {'path': os.path.expanduser('~')})
+        for what, p in (('folder', ''), ('folder', 'cg'), ('folder', s.p('cg', 'file.zip')), ('files', s.p('none')), ('program', s.p('cg'))):
+            s.assertEqual(ask(what, p)[0], 400, p)
 
     def test_ends_with_the_last_page(s):
         with mock.patch.object(main.time, 'sleep'), mock.patch.object(main.system, 'open_page', return_value=True) as o:

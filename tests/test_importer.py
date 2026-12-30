@@ -48,7 +48,7 @@ class Import(Case):
     def setUp(s):
         super().setUp()
         s.gone = []
-        for m, k, v in ((engine.programs, 'found', lambda x: NONE), (system, 'any_tar', lambda: ''), (system, 'trash', s.bin)):
+        for m, k, v in ((engine.programs, 'found', lambda x: NONE), (system, 'any_tar', lambda: ''), (system, 'rar_commands', lambda f, to: []), (system, 'trash', s.bin)):
             p = mock.patch.object(m, k, v)
             p.start()
             s.addCleanup(p.stop)
@@ -262,6 +262,17 @@ class Import(Case):
             h.write(b'Rar!')
         with s.assertRaisesRegex(data.Problem, 'needs 7-Zip'):
             e.unpack(s.dl('b.rar'), s.p('un2'))
+        # 7-Zip without .rar, as on Ubuntu: the next program is tried, and nothing of the failed one stays
+        no = [sys.executable, '-c', "import sys; open(sys.argv[1] + '/half.txt', 'w'); print('Can\\'t open as archive: 1'); sys.exit(2)", s.p('un3')]
+        yes = [sys.executable, '-c', "import sys; open(sys.argv[1] + '/whole.txt', 'w')", s.p('un3')]
+        with mock.patch.object(system, 'rar_commands', lambda f, to: [no, yes]):
+            e.unpack(s.dl('b.rar'), s.p('un3'))
+        s.assertEqual(os.listdir(s.p('un3')), ['whole.txt'])
+        with mock.patch.object(system, 'rar_commands', lambda f, to: [no]), mock.patch.object(system, 'WINDOWS', False), s.assertRaisesRegex(data.Problem, "Can't open as archive.*7zip-rar"):
+            e.unpack(s.dl('b.rar'), s.p('un4'))
+        bad = [sys.executable, '-c', "import sys; print('ERROR: CRC Failed : a.png'); sys.exit(2)"]
+        with mock.patch.object(system, 'rar_commands', lambda f, to: [no, bad]), mock.patch.object(system, 'WINDOWS', False), s.assertRaisesRegex(data.Problem, 'CRC Failed : a.png$'):
+            e.unpack(s.dl('b.rar'), s.p('un5'))
         with open(s.dl('c.zip'), 'wb') as h:
             h.write(b'nothing')
         r = s.form(s.scan()['c.zip']['id'])

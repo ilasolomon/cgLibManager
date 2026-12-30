@@ -376,6 +376,12 @@ def any_tar():
     return shutil.which('bsdtar') or ''
 
 
+def rar_commands(f, to):
+    """other programs that open .rar on Linux: there 7-Zip mostly comes without it, because the licence of that part is not free"""
+    C = [] if WINDOWS else [['unrar', 'x', '-y', '-p-', '--', f, to + os.sep], ['unar', '-quiet', '-force-overwrite', '-no-directory', '-password', '', '-output-directory', to, f]]
+    return [[shutil.which(c[0])] + c[1:] for c in C if shutil.which(c[0])]
+
+
 def seven_zip_places():
     if WINDOWS:
         F = [os.path.join(p, '7z.exe') for p in (registry(r'Software\7-Zip', 'Path64'), registry(r'Software\7-Zip', 'Path')) if p]

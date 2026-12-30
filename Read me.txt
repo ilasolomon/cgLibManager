@@ -1,4 +1,4 @@
-CGLIB MANAGER 0.6.6      Catalogs, imports and organizes 3D models, HDRIs, textures and materials on your own drives
+CGLIB MANAGER 0.6.7      Catalogs, imports and organizes 3D models, HDRIs, textures and materials on your own drives
 
 INSTALL      Windows   Right-click the zip file, choose "Extract all", and put the folder anywhere. It brings its own Python; nothing is installed.
                        The program is not signed, so Windows may ask once whether you trust it.
@@ -95,6 +95,7 @@ NEEDS        Windows 10 or 11 (64-bit), or a Linux desktop with Python 3.9 or ne
              Blender 5.1 for pictures and USD files of imported models, and Blender 4.5 or older for .dae files; 7-Zip for .rar and .7z. All optional: without them these things are left out, and the program says so.
              Linux: unpack Blender from blender.org in /opt, in your home folder or in Applications there, and it is found. On a very small system it also needs
              sudo apt install libsm6 libice6 libgomp1      Pictures need a graphics card that your user may use; without one they take minutes.
+             Linux: .rar files need one more package beside 7-Zip, on Ubuntu and Debian:  sudo apt install 7zip 7zip-rar      (older versions: p7zip-full p7zip-rar)
              Linux: the window for choosing folders comes from zenity (GNOME and others), kdialog (KDE) or python3-tk. With none of them you type the path.
              It also prints its address, for when no browser opens or there is no desktop.
 

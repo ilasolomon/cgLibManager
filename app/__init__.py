@@ -7,4 +7,4 @@ COPYRIGHT = '©2026 Virtual Palette Labs Inc.'
 EMAIL = 'info@virtualpalettelabs.com'
 FOLDER = 'cgLibManager'        # name of the data folder in the user's profile
 BEFORE = 'LibraryManager'      # its name before 0.5 was called cgLib Manager; such a folder is used on
-VERSION = '0.6.6'
+VERSION = '0.6.7'
