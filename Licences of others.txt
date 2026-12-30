@@ -1,0 +1,15 @@
+cgLib Manager  ©2026 Virtual Palette Labs Inc.
+
+cgLib Manager is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the
+Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY. The full text is in LICENSE.txt. Its source code is this package itself: everything in the folder app is plain text.
+
+The Windows package also holds these programs of others, unchanged except that parts not needed were left out. Each keeps its own licence:
+
+  Python              PSF License. Also covers OpenSSL, libffi, bzip2 and the Microsoft C runtime that come with it      python\LICENSE.txt
+  Tcl/Tk              Tcl/Tk License                                                                                   python\tcl\tk8.6\license.terms
+  Pillow              MIT-CMU License, with those of the picture libraries inside it                                   python\packages\pillow-*.dist-info\licenses
+  NumPy               BSD 3-Clause License, with those of OpenBLAS and other parts inside it                           python\packages\numpy-*.dist-info\licenses
+
+The Linux package holds nothing of others and uses the Python of your system.
+Blender and 7-Zip are not included. They are separate programs, which cgLib Manager starts when they are installed.

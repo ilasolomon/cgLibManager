@@ -1,0 +1,115 @@
+CGLIB MANAGER 0.6.6      Catalogs, imports and organizes 3D models, HDRIs, textures and materials on your own drives
+
+INSTALL      Windows   Right-click the zip file, choose "Extract all", and put the folder anywhere. It brings its own Python; nothing is installed.
+                       The program is not signed, so Windows may ask once whether you trust it.
+             Linux     Unpack the .tar.gz anywhere. It uses the Python of your system (3.9 or newer). Pictures and USD files also need two Python packages,
+                       on Ubuntu and Debian:  sudo apt install python3-pil python3-numpy
+             Update    Replace the folder with the new one. Your settings are kept elsewhere; if you made a folder called data in it, move that over.
+             Remove    Delete the folder and your data folder (see YOUR DATA). Your libraries are not touched.
+START        Windows   double-click "cgLib Manager.cmd"
+             Linux     sh cglib-manager.sh
+             It opens in your default browser and ends a few seconds after you close its last page.
+             Starting it again while it runs opens another page.
+HELP         The Help page in the program explains each part, with tips, keys, and what to do when something is wrong. It works without internet.
+FIRST TIME   Two short steps: add the folders that hold your assets, then check the programs it found (Blender, 7-Zip; both optional).
+
+CATALOG      Everything in the ticked libraries. The folders are read at every start and when you click Refresh; what changed on disk is shown then.
+             Search looks at names, groups, tags and notes; / jumps to it. The arrow keys turn the page.
+             The grid is 5 x 5. Set other columns and rows at the bottom right, 1 to 12 each, or hold Ctrl and turn the mouse wheel.
+             Move the mouse across a picture to turn a model, look around an HDRI or see the maps of a texture.
+             Click an entry for its details. Add or remove tags there, write a note, choose another picture or hide it.
+             Ctrl-click or Shift-click marks several entries; a tag can then be added to or removed from all of them.
+             While a drive is away its entries stay in the list.
+             A diamond on a picture marks complex materials, see COMPLEX MATERIALS. The menu "Any materials" shows only those.
+             Move..., Rename... and Remove... belong to the organizer and are there while it is switched on. The catalog itself never changes an asset. Tags and notes of an organized asset are written to its metadata.json;
+             those of a folder shown as it is, and every picture you choose, are kept in your data folder.
+
+IMPORT       Turns downloads into finished assets of an organized library. It works with the catalog switched off, too.
+             Put downloads into the downloads folder of the library (_[dl]; another name can be set), or add files and folders from anywhere.
+             Archives, archives inside archives, folders and single files are all fine. The download is unpacked into a copy; the library changes only when you click Import.
+             Check name, category, tags and size, then Import. "Import all" files what is clear and keeps the rest for you as "Please check":
+             a category that is only a guess, a download that was imported before, damaged or unfinished files, a model that cannot be opened.
+             Make: only copy and sort, USD geometry, or USD with MaterialX, USD Preview Surface or both. All but copying needs Blender.
+             Standing: when the model lies on its back or side, click Turn... and choose the picture that stands right. For several downloads there is one choice for all.
+             The download stays where it is, unless you tick "Afterwards move the download to the Recycle Bin". The setting of that name ticks it from the start.
+             Rename textures to: a pattern such as <map>_<UDIM>. Click files in the list at the bottom to change what they are.
+             A finished asset from another library or computer keeps its name, category, tags and notes when it is imported.
+             You can close the page while it works; it finishes first. Start the program again to see how far it is.
+             A download that changed after you looked at it, or lies on a drive without a Recycle Bin, is never removed.
+             Own categories: just make them under New..., or list them with the words that point to them in categories.json in your data folder:
+             {"models": {"Props/Kites": "kite kites"}}      also "hdri", "textures", "materials"
+             Tags for the assets of a category: tags.json in your data folder, read at the next start:
+             {"Props/Kites": "toy outdoor -prop"}           -prop: without the tag prop
+             Every import is written to import-log.csv in your data folder.
+
+ORGANIZE     Puts organized libraries in order. It works with the catalog and the importer switched off, too. Folders that are shown as they are stay as they are.
+             You always see first what will happen. Undo is offered right after each change, and later under History.
+             Assets     Move to another category or library, rename, turn, remove. Several at once: Ctrl-click, Shift-click, Ctrl+A.
+                        Details, tags, notes and pictures go along. A rename also renames the files called like the asset, and the links in its USD files.
+                        To another drive: copied, compared, and only then does the original go to the Recycle Bin.
+                        Remove asks twice and uses the Recycle Bin. On a drive without one the folder goes into _removed in the library; empty that yourself.
+                        Turn... stands a model upright that came in the wrong way (Y or Z as height): USD geometry, sizes, picture and turntable. The source file stays as it is.
+             Problems   Looks for what is wrong: renamed by hand, no or unreadable details, broken links, hidden or loose assets, no picture or USD, untidy names,
+                        archives left behind, the same asset or texture twice, empty folders, damaged pictures. Looking changes nothing; only what you tick is fixed.
+             Sort a folder   Makes assets out of a loose folder: one folder for each model or texture set, files in order. It can copy instead of move.
+                        To put a library itself in order, choose its own folder. It does not unpack archives; that is what Import is for.
+             History    Every change, with Undo. What was removed can come back as long as it is in the Recycle Bin. If two changes build on each other, undo the later one first.
+             When the program or the computer stops in the middle of a change, the unfinished asset is put back at the next start.
+             A file that is open in another program cannot be moved. That asset stays whole where it is, and you are told.
+             Your own scenes that use a moved asset still look for it at the old place.
+
+COMPLEX MATERIALS
+             The materials made here take one texture for each map. A model whose materials do more (calculated patterns, mixed textures, effects that depend on the view)
+             is shown only in part by them. The import form says so, and the asset gets the tag "complex shading". The page Help says what you can do: use the original
+             network in the source folder, bake it, or rebuild it as MaterialX. Remove the tag when it is done.
+             Assets from before: Organize, Problems, "Materials not looked at yet". It needs Blender and reads .blend and USD models.
+
+LIBRARIES    Folders on any drive or network. Each has a name and says what it holds:
+             "Any folder, shown as it is"  lists the folders and files directly inside. Never changed.
+             "Organized ..."               is sorted as Category / Subcategory / asset.
+             Untick a library to leave it out for now. "Take off list" forgets it. Neither touches its files.
+             When a folder was moved, or its drive is somewhere else now, click Locate...
+
+SETTINGS     Colours: light, medium grey or dark.
+             A tool you do not need can be switched off.
+             Programs are found by themselves; choose another one, or type its path, to use that instead.
+             The folder names inside an asset (source, textures, geometry...) can be your own.
+
+YOUR DATA    Kept apart from the program:
+             - in the folder data beside the app folder, if there is one. Make an empty folder called data there to carry everything on one drive;
+             - otherwise in %LOCALAPPDATA%\cgLibManager on Windows, ~/.local/share/cglib-manager on Linux;
+             - or in the folder given with --data.
+             Leave data (and dev, if it is there) out when you give the program to someone else.
+
+COPYRIGHT    ©2026 Virtual Palette Labs Inc.      info@virtualpalettelabs.com
+
+MADE WITH    This program was developed with the help of Claude Code, a coding agent by Anthropic. It is not a product of Anthropic, and Anthropic does not endorse or support it.
+             It was tested, but like any program it can contain mistakes. Keep a backup of files you cannot replace. The program itself does not use Claude.
+
+LICENCE      Free software under the GNU GPL, version 3 or later, without any warranty: you may use, change and pass it on, also for money, as long as the source and this licence go with it.
+             See LICENSE.txt, and "Licences of others.txt" for what comes with it.
+
+PRIVACY      It works without internet. Its pages can be reached from this computer only, with a key that changes at every start.
+
+NEEDS        Windows 10 or 11 (64-bit), or a Linux desktop with Python 3.9 or newer; and a browser.
+             Blender 5.1 for pictures and USD files of imported models, and Blender 4.5 or older for .dae files; 7-Zip for .rar and .7z. All optional: without them these things are left out, and the program says so.
+             Linux: unpack Blender from blender.org in /opt, in your home folder or in Applications there, and it is found. On a very small system it also needs
+             sudo apt install libsm6 libice6 libgomp1      Pictures need a graphics card that your user may use; without one they take minutes.
+             Linux: the window for choosing folders comes from zenity (GNOME and others), kdialog (KDE) or python3-tk. With none of them you type the path.
+             It also prints its address, for when no browser opens or there is no desktop.
+
+FOR DEVELOPERS
+app\system.py      everything that differs between Windows and Linux       app\data.py        where personal data lives, safe reading and writing
+app\settings.py    defaults, checks                                        app\libraries.py   the list of libraries, kinds, counting
+app\programs.py    which Blender and 7-Zip to use                          app\server.py      answers the pages: a method do_NAME answers /api/NAME, in a tool /api/TOOL.NAME
+app\main.py        start and end, one copy at a time                       app\pages\         the pages, plain JavaScript modules
+app\bring.py       --bring FOLDER: from the first, separate manager         app\cataloger.py   the catalog: reading, tags, notes
+app\pictures.py    finding and shrinking pictures
+app\importer\      __init__.py the list and the answers to the page; engine.py from download to asset; kinds.py HDRIs, textures, materials; texnames.py names of textures;
+                   tags.py, words.json suggestions; shelf.py what the libraries hold; vision.py guesses by picture; turns.py which side is up; blender\ what runs inside Blender
+app\organizer\     __init__.py the answers to the page, one job at a time; journal.py steps, log, undo and recovery; moves.py move, rename, remove; checks.py problems and fixes;
+                   sort.py a loose folder; make.py pictures and USD with the importer's steps
+                   Everything that changes files goes through journal.Item, never through os or shutil, so that it can be undone.
+python -m unittest discover tests          test_blender.py uses the real Blender and is skipped without it
+python build.py    makes both packages in the folder release; for Windows it takes the Python that runs it along (python.org, with Pillow and numpy)
+The tools use these modules and never each other, so that each can work alone.
