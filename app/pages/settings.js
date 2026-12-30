@@ -19,10 +19,13 @@ export function programs(el, again) {
       return `<label for="p_${k}">${t}</label><div><input id="p_${k}" data-k="${k}" value="${esc(x.path)}" placeholder="Not found on this computer"><div class="n ${x.note ? 'warn' : 'dim'}">${esc(x.note || (x.path ? (x.version ? 'Version ' + x.version : 'Installed') + ', ' + (x.own ? 'chosen by you' : 'found automatically') : why))}</div></div>
       <div class="bar" style="margin:0"><button data-k="${k}" data-b="pick">Choose…</button>${x.own ? `<button data-k="${k}" data-b="auto">Find automatically</button>` : ''}</div>`
     }).join('')
+    const k = state.packages
+    if (k.missing.length) d.innerHTML += `<label for="p_cmd">Python packages</label><div><input id="p_cmd" readonly value="${esc(k.command)}"><div class="n warn" role="status">${esc(k.missing.join(' and '))} ${k.missing.length > 1 ? 'are' : 'is'} missing. Pictures and USD files of models need ${k.missing.length > 1 ? 'them' : 'it'}. Type this line in a terminal, then click Check again.</div></div>
+      <div class="bar" style="margin:0"><button data-b="copy">Copy</button><button data-b="check">Check again</button></div>`
   }
   const set = async (k, v) => { if (await call('settings', { change: { [k]: v } })) say(''); draw(); again?.() }
   d.onchange = e => { const k = e.target.dataset.k; if (k) set(k, e.target.value) }
-  d.onclick = async e => { const { k, b } = e.target.dataset; if (b == 'auto') set(k, ''); if (b == 'pick') { const p = await pick('program', 'Choose ' + P[k][0], state.programs[k].path.replace(/[^\\/]*$/, '')); if (p) set(k, p) } }
+  d.onclick = async e => { const { k, b } = e.target.dataset; if (b == 'auto') set(k, ''); if (b == 'copy') { const i = $('p_cmd'); i.select(); try { await navigator.clipboard.writeText(i.value) } catch { document.execCommand('copy') } say('Copied', true) } if (b == 'check') { await call('programs', { again: true }); draw(); if (state.packages.missing.length) say('Still missing: ' + state.packages.missing.join(' and ')); else say('Installed', true) } if (b == 'pick') { const p = await pick('program', 'Choose ' + P[k][0], state.programs[k].path.replace(/[^\\/]*$/, '')); if (p) set(k, p) } }
   draw()
 }
 

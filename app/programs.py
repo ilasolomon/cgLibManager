@@ -1,4 +1,5 @@
-"""Finds Blender and 7-Zip on this computer."""
+"""Finds Blender, 7-Zip and the Python packages on this computer."""
+import importlib.util
 import os
 import re
 import subprocess
@@ -37,6 +38,13 @@ def blenders():
 
 def seven_zip():
     return next((os.path.normpath(f) for f in system.seven_zip_places() if f and system.is_program(f)), '')
+
+
+def packages():
+    """the Python packages that pictures and USD files need: {missing: [names], command: what installs them}"""
+    importlib.invalidate_caches()                   # they may have been installed a moment ago
+    L = [n for n, m in (('Pillow', 'PIL'), ('NumPy', 'numpy')) if not importlib.util.find_spec(m)]
+    return dict(missing=L, command=system.install_command(L) if L else '')
 
 
 def found(settings):

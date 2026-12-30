@@ -126,7 +126,7 @@ class App:
             L.append(dict(id=x['id'], path=x['path'], name=x['name'], kind=x['kind'], on=not x.get('off'),
                           entries=c[2] if known else None, state='looking' if not known else 'missing' if c[2] is None else 'ok'))
         return dict(name=NAME, version=VERSION, copyright=COPYRIGHT, email=EMAIL, data=system.nameless(s.folder), settings=s.settings.all(), defaults=settings.DEFAULTS,
-                    threads=os.cpu_count() or 1, trash=system.TRASH, libraries=L, programs=s.programs, model=os.path.isfile(os.path.join(s.folder, 'ai', MODEL)))
+                    threads=os.cpu_count() or 1, trash=system.TRASH, libraries=L, programs=s.programs, packages=programs.packages(), model=os.path.isfile(os.path.join(s.folder, 'ai', MODEL)))
 
     def do_programs(s, again=False):
         if again or s.programs is None:

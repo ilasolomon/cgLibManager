@@ -376,6 +376,33 @@ def any_tar():
     return shutil.which('bsdtar') or ''
 
 
+def linux_names():
+    """what this Linux calls itself, and the ones it is made from: ['ubuntu', 'debian']"""
+    for f in ('/etc/os-release', '/usr/lib/os-release'):
+        try:
+            with open(f, encoding='utf-8', errors='replace') as h:
+                x = dict(l.strip().split('=', 1) for l in h if '=' in l)
+            return ' '.join(x.get(k, '').strip('"\'') for k in ('ID', 'ID_LIKE')).lower().split()
+        except OSError:
+            pass
+    return []
+
+
+def install_command(names):
+    """what to type in a terminal to get Pillow and NumPy for the Python that runs this"""
+    n = 'python%d%d' % sys.version_info[:2]
+    ways = {'debian': ('sudo apt install', 'python3-pil', 'python3-numpy'), 'fedora': ('sudo dnf install', 'python3-pillow', 'python3-numpy'), 'arch': ('sudo pacman -S', 'python-pillow', 'python-numpy'),
+            'suse': ('sudo zypper install', n + '-Pillow', n + '-numpy'), 'alpine': ('sudo apk add', 'py3-pillow', 'py3-numpy')}
+    ways.update(ubuntu=ways['debian'], rhel=ways['fedora'], centos=ways['fedora'], opensuse=ways['suse'])
+    if sys.platform.startswith('linux') and sys.prefix == '/usr':       # packages of the system are only for the Python of the system
+        for x in linux_names():
+            w = ways.get(x) or ways.get(x.split('-')[0])                # opensuse-leap
+            if w:
+                return ' '.join([w[0]] + [{'Pillow': w[1], 'NumPy': w[2]}[k] for k in names])
+    exe = '"%s"' % sys.executable if ' ' in sys.executable else sys.executable
+    return ' '.join([exe, '-m pip install'] + [k.lower() for k in names])
+
+
 def rar_commands(f, to):
     """other programs that open .rar on Linux: there 7-Zip mostly comes without it, because the licence of that part is not free"""
     C = [] if WINDOWS else [['unrar', 'x', '-y', '-p-', '--', f, to + os.sep], ['unar', '-quiet', '-force-overwrite', '-no-directory', '-password', '', '-output-directory', to, f]]

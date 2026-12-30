@@ -3,7 +3,7 @@
     e = Engine(app, library, shelf, stop, log);  job = e.inspect(path);  job['name'] = ...;  e.run(job)
 
 Everything is built inside a staging folder. The library is only touched by the last step, which moves the finished asset in."""
-import base64,bz2,collections,csv,gzip,importlib.util,io,itertools,json,lzma,math,os,re,shutil,stat,subprocess,tarfile,time,urllib.parse,zipfile
+import base64,bz2,collections,csv,gzip,io,itertools,json,lzma,math,os,re,shutil,stat,subprocess,tarfile,time,urllib.parse,zipfile
 from .. import data,libraries,programs,system
 from . import kinds,turns
 from .base import ARCH,DOC,IMAGE,JUNK,JUNKDIR,ORDER,OTHER,PARTIAL,SCENE,SIDE,Problem,Stopped,damaged,ext,free,inside,md5,slug,state_of,stem,walk,wipe,words,writable
@@ -42,7 +42,8 @@ class Engine(kinds.Kind):
         """what is missing for pictures and USD files, or '' """
         p=programs.found(s.set)['blender']
         if not p['version']: return 'Blender was not found'
-        if s.kind=='models' and not all(map(importlib.util.find_spec,('PIL','numpy'))): return 'The Python packages Pillow and numpy are missing'
+        k=programs.packages() if s.kind=='models' else None
+        if k and k['missing']: return 'The Python '+('packages ' if len(k['missing'])>1 else 'package ')+' and '.join(k['missing'])+(' are' if len(k['missing'])>1 else ' is')+f" missing (install with: {k['command']})"
         return ''
     def empty_groups(s):
         """category folders with nothing in them yet, such as ones just created"""

@@ -87,6 +87,24 @@ class Names(unittest.TestCase):
                     s.assertEqual(n(other), other)
 
 
+class Packages(unittest.TestCase):
+    def test_command_for_this_system(s):
+        v = 'python%d%d' % sys.version_info[:2]
+        for names, line in ((['ubuntu', 'debian'], 'sudo apt install python3-pil python3-numpy'), (['linuxmint', 'ubuntu', 'debian'], 'sudo apt install python3-pil python3-numpy'), (['debian'], 'sudo apt install python3-pil python3-numpy'),
+                            (['fedora'], 'sudo dnf install python3-pillow python3-numpy'), (['rocky', 'rhel', 'centos', 'fedora'], 'sudo dnf install python3-pillow python3-numpy'), (['manjaro', 'arch'], 'sudo pacman -S python-pillow python-numpy'),
+                            (['opensuse-leap', 'suse', 'opensuse'], f'sudo zypper install {v}-Pillow {v}-numpy'), (['nixos'], '/usr/bin/python3 -m pip install pillow numpy')):
+            with mock.patch.object(system, 'linux_names', return_value=names), mock.patch.object(sys, 'platform', 'linux'), mock.patch.object(sys, 'prefix', '/usr'), mock.patch.object(sys, 'executable', '/usr/bin/python3'):
+                s.assertEqual(system.install_command(['Pillow', 'NumPy']), line)
+        with mock.patch.object(system, 'linux_names', return_value=['ubuntu']), mock.patch.object(sys, 'platform', 'linux'), mock.patch.object(sys, 'prefix', '/home/a/mini conda'), mock.patch.object(sys, 'executable', '/home/a/mini conda/bin/python3'):
+            s.assertEqual(system.install_command(['NumPy']), '"/home/a/mini conda/bin/python3" -m pip install numpy')      # another Python than that of the system
+
+    def test_only_what_is_missing(s):
+        with mock.patch.object(programs.importlib.util, 'find_spec', lambda m: m != 'numpy'), mock.patch.object(system, 'install_command', ' '.join):
+            s.assertEqual(programs.packages(), {'missing': ['NumPy'], 'command': 'NumPy'})
+        with mock.patch.object(programs.importlib.util, 'find_spec', lambda m: True):
+            s.assertEqual(programs.packages(), {'missing': [], 'command': ''})
+
+
 class Real(unittest.TestCase):
     def test_window_for_choosing(s):
         """the small program behind it runs, up to the window itself"""

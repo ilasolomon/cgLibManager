@@ -1,9 +1,10 @@
-CGLIB MANAGER 0.6.7      Catalogs, imports and organizes 3D models, HDRIs, textures and materials on your own drives
+CGLIB MANAGER 0.6.8      Catalogs, imports and organizes 3D models, HDRIs, textures and materials on your own drives
 
 INSTALL      Windows   Right-click the zip file, choose "Extract all", and put the folder anywhere. It brings its own Python; nothing is installed.
                        The program is not signed, so Windows may ask once whether you trust it.
              Linux     Unpack the .tar.gz anywhere. It uses the Python of your system (3.9 or newer). Pictures and USD files also need two Python packages,
                        on Ubuntu and Debian:  sudo apt install python3-pil python3-numpy
+                       Setup and Settings show the line for your system while they are missing.
              Update    Replace the folder with the new one. Your settings are kept elsewhere; if you made a folder called data in it, move that over.
              Remove    Delete the folder and your data folder (see YOUR DATA). Your libraries are not touched.
 START        Windows   double-click "cgLib Manager.cmd"
